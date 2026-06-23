@@ -57,9 +57,6 @@ class ParkingService
             }
 
             $freed = ParkingSpot::where('current_session_id', $session->id)
-                ->count();
-
-            ParkingSpot::where('current_session_id', $session->id)
                 ->update(['current_session_id' => null]);
 
             $session->update(['departed_at' => now()]);
@@ -102,7 +99,7 @@ class ParkingService
     {
         $exists = ParkingSession::query()
             ->where('parking_lot_id', $lot->id)
-            ->where('vehicle_plate', $plate)
+            ->where('vehicle_plate', strtoupper($plate))
             ->active()
             ->exists();
 
