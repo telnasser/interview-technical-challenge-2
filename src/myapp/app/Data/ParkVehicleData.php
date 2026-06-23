@@ -5,11 +5,11 @@ namespace App\Data;
 use App\Enums\VehicleType;
 use App\Http\Requests\ParkVehicleRequest;
 
-final readonly class ParkVehicleData
+final class ParkVehicleData
 {
     public function __construct(
-        public string $plate,
-        public VehicleType $vehicleType,
+        public readonly string $plate,
+        public readonly VehicleType $vehicleType,
     ) {}
 
     public static function fromRequest(ParkVehicleRequest $request): self

@@ -2,18 +2,18 @@
 
 namespace App\Data;
 
-final readonly class LotAvailabilityData
+final class LotAvailabilityData
 {
     public function __construct(
-        public int $totalSpots,
-        public int $availableSpots,
-        public int $totalMotorcycleSpots,
-        public int $availableMotorcycleSpots,
-        public int $totalCarSpots,
-        public int $availableCarSpots,
-        public int $availableForMotorcycle,
-        public int $availableForCar,
-        public int $availableForVan,
+        public readonly int $totalSpots,
+        public readonly int $availableSpots,
+        public readonly int $totalMotorcycleSpots,
+        public readonly int $availableMotorcycleSpots,
+        public readonly int $totalCarSpots,
+        public readonly int $availableCarSpots,
+        public readonly int $availableForMotorcycle,
+        public readonly int $availableForCar,
+        public readonly int $availableForVan,
     ) {}
 
     public function toArray(): array
