@@ -12,8 +12,8 @@ class ParkingSpotFactory extends Factory
     public function definition(): array
     {
         return [
-            'parking_lot_id' => ParkingLot::factory(),
             'parking_section_id' => ParkingSection::factory(),
+            'parking_lot_id' => fn (array $attrs) => ParkingSection::find($attrs['parking_section_id'])->parking_lot_id,
             'type' => $this->faker->randomElement(SpotType::cases())->value,
             'position' => $this->faker->unique()->numberBetween(1, 100),
             'current_session_id' => null,

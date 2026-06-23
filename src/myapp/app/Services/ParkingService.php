@@ -9,6 +9,7 @@ use App\Enums\VehicleType;
 use App\Exceptions\NoAvailabilityException;
 use App\Exceptions\VehicleAlreadyParkedException;
 use App\Exceptions\VehicleNotParkedException;
+use Illuminate\Database\UniqueConstraintViolationException;
 use App\Models\ParkingLot;
 use App\Models\ParkingSession;
 use App\Models\ParkingSpot;
@@ -28,12 +29,19 @@ class ParkingService
                 VehicleType::Van        => $this->findVanSpots($lot),
             };
 
-            $session = ParkingSession::create([
-                'parking_lot_id' => $lot->id,
-                'vehicle_plate'  => $data->plate,
-                'vehicle_type'   => $data->vehicleType,
-                'parked_at'      => now(),
-            ]);
+            try {
+                $session = ParkingSession::create([
+                    'parking_lot_id' => $lot->id,
+                    'vehicle_plate'  => $data->plate,
+                    'vehicle_type'   => $data->vehicleType,
+                    'parked_at'      => now(),
+                ]);
+            } catch (UniqueConstraintViolationException) {
+                // Two concurrent requests for the same plate both passed the
+                // non-locking exists() check; the DB unique index caught the
+                // loser — surface it as the documented 409.
+                throw new VehicleAlreadyParkedException($data->plate);
+            }
 
             ParkingSpot::whereIn('id', $spots->pluck('id'))
                 ->update(['current_session_id' => $session->id]);
@@ -47,7 +55,7 @@ class ParkingService
         return DB::transaction(function () use ($lot, $plate) {
             $session = ParkingSession::query()
                 ->where('parking_lot_id', $lot->id)
-                ->where('vehicle_plate', strtoupper($plate))
+                ->where('vehicle_plate', strtoupper(trim($plate)))
                 ->active()
                 ->lockForUpdate()
                 ->first();
@@ -99,7 +107,7 @@ class ParkingService
     {
         $exists = ParkingSession::query()
             ->where('parking_lot_id', $lot->id)
-            ->where('vehicle_plate', strtoupper($plate))
+            ->where('vehicle_plate', strtoupper(trim($plate)))
             ->active()
             ->exists();
 

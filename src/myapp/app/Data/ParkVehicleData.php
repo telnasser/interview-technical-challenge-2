@@ -15,7 +15,7 @@ final class ParkVehicleData
     public static function fromRequest(ParkVehicleRequest $request): self
     {
         return new self(
-            plate: strtoupper($request->validated('plate')),
+            plate: strtoupper(trim($request->validated('plate'))),
             vehicleType: VehicleType::from($request->validated('vehicle_type')),
         );
     }
