@@ -26,5 +26,17 @@ class Handler extends ExceptionHandler
         $this->reportable(function (Throwable $e) {
             //
         });
+
+        $this->renderable(function (VehicleAlreadyParkedException $e) {
+            return response()->json(['error' => $e->getMessage()], 409);
+        });
+
+        $this->renderable(function (NoAvailabilityException $e) {
+            return response()->json(['error' => $e->getMessage()], 422);
+        });
+
+        $this->renderable(function (VehicleNotParkedException $e) {
+            return response()->json(['error' => $e->getMessage()], 404);
+        });
     }
 }
